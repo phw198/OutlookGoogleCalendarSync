@@ -127,6 +127,9 @@ namespace OutlookGoogleCalendarSync.Sync {
                             delegate (object o, DoWorkEventArgs args) {
                                 BackgroundWorker b = o as BackgroundWorker;
                                 try {
+                                    if (!this.Profile.IsOutlookOnline && Outlook.Calendar.BringOnlineIfWorkingOffline())
+                                        mainFrm.Console.Update("Outlook was set to Work Offline, so it has been switched back online. " +
+                                            "Recently added meetings may take a few minutes to download and will sync next time.", Console.Markup.warning);
                                     if (!this.Profile.IsOutlookOnline && Outlook.Calendar.Instance.IOutlook.Offline() && this.Profile.AddAttendees) {
                                         mainFrm.Console.Update("You have selected to sync attendees but Outlook is currently offline.<br/>" +
                                             "Either put Outlook online or do not sync attendees.", Console.Markup.fail);
