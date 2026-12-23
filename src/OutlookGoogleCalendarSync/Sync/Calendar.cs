@@ -88,8 +88,9 @@ namespace OutlookGoogleCalendarSync.Sync {
 
                     while ((syncResult == Sync.Engine.SyncResult.Fail || syncResult == Sync.Engine.SyncResult.ReconnectThenRetry) && !Forms.Main.Instance.IsDisposed) {
                         if (failedAttempts > (syncResult == Sync.Engine.SyncResult.ReconnectThenRetry ? 1 : 0)) {
-                            if (Ogcs.Extensions.MessageBox.Show("The synchronisation failed - check the Sync tab for further details.\r\nDo you want to try again?", "Sync Failed",
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == System.Windows.Forms.DialogResult.No) {
+                            if (Ogcs.Extensions.MessageBox.Show("The synchronisation failed.\r\n\r\n- 'Retry' to start a new sync afresh.\r\n" +
+                                "- 'Cancel' to review the Sync tab for failure details.", "Sync Failed",
+                                MessageBoxButtons.RetryCancel, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1) == System.Windows.Forms.DialogResult.Cancel) {
                                 log.Info("User opted to abandon further syncs.");
                                 syncResult = Sync.Engine.SyncResult.Abandon;
                                 break;
