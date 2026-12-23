@@ -1,8 +1,9 @@
 ---
-name: Feature request
+name: ":bulb: Feature request"
 about: Suggest an idea for this project
 title: ''
-labels: enhancement
+labels: triage needed
+type: feature
 assignees: ''
 
 ---

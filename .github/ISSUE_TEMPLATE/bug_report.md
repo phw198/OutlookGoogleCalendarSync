@@ -1,8 +1,9 @@
 ---
-name: Bug report
+name: ":lady_beetle: Bug report"
 about: Report a problem you've encountered and help improve OGCS
 title: ''
-labels: bug
+labels: triage needed
+type: bug
 assignees: ''
 
 ---

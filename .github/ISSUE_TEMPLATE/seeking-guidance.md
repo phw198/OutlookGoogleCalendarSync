@@ -1,8 +1,9 @@
 ---
-name: Seeking guidance
+name: ":raising_hand_man: Seeking guidance"
 about: Unsure how to get OGCS to do something? Post your questions here.
 title: ''
-labels: question
+labels: triage needed
+type: question
 assignees: ''
 
 ---
