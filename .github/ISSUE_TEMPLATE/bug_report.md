@@ -1,5 +1,5 @@
 ---
-name: ":lady_beetle: Bug report"
+name: 🐞 Bug report
 about: Report a problem you've encountered and help improve OGCS
 title: ''
 labels: triage needed
