@@ -603,8 +603,14 @@ namespace OutlookGoogleCalendarSync.Outlook {
             sb.AppendLine(evSummary);
 
             Boolean aiAllDay = ai.AllDayEvent;
-            if (ai.RecurrenceState != OlRecurrenceState.olApptMaster) {
-                if (Sync.Engine.CompareAttribute("All-Day", Sync.Direction.GoogleToOutlook, ev.AllDayEvent(), aiAllDay, sb, ref itemModified))
+            if (Sync.Engine.CompareAttribute("All-Day", Sync.Direction.GoogleToOutlook, ev.AllDayEvent(), aiAllDay, sb, ref itemModified)) {
+                if (ai.RecurrenceState == OlRecurrenceState.olApptMaster) {
+                    Forms.Main.Instance.Console.Update("It is not possible to change an Outlook series from/to all-day.\r\n" +
+                        "The following Outlook series will need manual deletion for OGCS to recreate it with these changes." +
+                        (profile.SyncDirection.Id == Sync.Direction.Bidirectional.Id ? "\r\n\r\nAs you are 2-way syncing, <b>ensure one way G->O is set for the subsequent sync</b> " +
+                        "to avoid OGCS syncing the deletion to Google." : ""),
+                        Console.Markup.error);
+                } else
                     ai.AllDayEvent = ev.AllDayEvent();
             }
 
