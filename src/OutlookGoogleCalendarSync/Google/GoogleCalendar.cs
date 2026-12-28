@@ -857,8 +857,7 @@ namespace OutlookGoogleCalendarSync.Google {
                         eventExceptionCacheDirty = true;
                     } catch (System.Exception ex) {
                         Forms.Main.Instance.Console.UpdateWithError(Outlook.Calendar.GetEventSummary("Updated event failed to save.", compare.Key, out String anonSummary, true), ex, logEntry: anonSummary);
-                        if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                            ex.IsTransientNetworkError(logError: false))
+                        if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                             throw;
                         log.Debug(Newtonsoft.Json.JsonConvert.SerializeObject(ev));
                         Ogcs.Exception.Analyse(ex, true);
@@ -888,8 +887,7 @@ namespace OutlookGoogleCalendarSync.Google {
                         entriesToBeCompared[compare.Key] = ev;
                     } catch (System.Exception ex) {
                         Forms.Main.Instance.Console.UpdateWithError(Outlook.Calendar.GetEventSummary("Updated event failed to save.", compare.Key, out String anonSummary, true), ex, logEntry: anonSummary);
-                        if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                            ex.IsTransientNetworkError(logError: false))
+                        if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                             throw;
                         log.Debug(Newtonsoft.Json.JsonConvert.SerializeObject(ev));
                         Ogcs.Exception.Analyse(ex, true);

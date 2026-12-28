@@ -647,8 +647,7 @@ namespace OutlookGoogleCalendarSync.Google {
                                             updatesMade++;
                                         } catch (System.Exception ex) {
                                             Forms.Main.Instance.Console.UpdateWithError(Ogcs.Google.Calendar.GetEventSummary("Updated event exception failed to save.", gExcp, out String anonSummary, true), ex, logEntry: anonSummary);
-                                            if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                                                ex.IsTransientNetworkError(logError: false))
+                                            if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                                                 throw;
                                             log.Debug(Newtonsoft.Json.JsonConvert.SerializeObject(gExcp));
                                             Ogcs.Exception.Analyse(ex, true);

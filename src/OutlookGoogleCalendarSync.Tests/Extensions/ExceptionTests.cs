@@ -5,6 +5,19 @@ using Ogcs = OutlookGoogleCalendarSync;
 namespace OutlookGoogleCalendarSync.Tests.Extensions {
     [TestClass]
     public class ExceptionTests {
+        private static void withCancellationRequested(Boolean cancellationRequested, Action test) {
+            System.Threading.CancellationTokenSource originalCancelToken = Ogcs.Sync.Engine.CancelToken;
+            System.Threading.CancellationTokenSource cancelToken = new();
+            try {
+                Ogcs.Sync.Engine.CancelToken = cancelToken;
+                if (cancellationRequested) cancelToken.Cancel();
+                test();
+            } finally {
+                Ogcs.Sync.Engine.CancelToken = originalCancelToken;
+                cancelToken.Dispose();
+            }
+        }
+
         [TestMethod]
         public void LogAsFail_AggregateException_MarksAggregateAndAllInnerExceptions() {
             System.Exception inner = new InvalidOperationException("inner");
@@ -79,14 +92,14 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
         public void IsUserCancellation_DirectOperationCanceledException_WhenCancellationRequested_ReturnsTrue() {
             System.Exception exception = new OperationCanceledException();
 
-            Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: true));
+            withCancellationRequested(true, () => Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
         public void IsUserCancellation_DirectOperationCanceledExceptionWithoutRequest_ReturnsFalse() {
             System.Exception exception = new OperationCanceledException();
 
-            Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: false));
+            withCancellationRequested(false, () => Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
@@ -95,7 +108,7 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
                 new OperationCanceledException(),
                 new AggregateException(new System.Threading.Tasks.TaskCanceledException()));
 
-            Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: true));
+            withCancellationRequested(true, () => Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
@@ -104,7 +117,7 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
                 new System.Threading.Tasks.TaskCanceledException(),
                 new InvalidOperationException("non-cancellation failure"));
 
-            Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: true));
+            withCancellationRequested(true, () => Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
@@ -113,7 +126,7 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
                 "operation aborted",
                 new InvalidOperationException("underlying failure"));
 
-            Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: true));
+            withCancellationRequested(true, () => Assert.IsFalse(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
@@ -122,14 +135,14 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
                 "request cancelled",
                 new System.Threading.Tasks.TaskCanceledException());
 
-            Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: true));
+            withCancellationRequested(true, () => Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]
         public void IsUserCancellation_UserCancelledSyncException_ReturnsTrueWithoutTokenRequest() {
             System.Exception exception = new global::OutlookGoogleCalendarSync.UserCancelledSyncException("user declined to continue");
 
-            Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception, cancellationRequested: false));
+            withCancellationRequested(false, () => Assert.IsTrue(Ogcs.Exception.IsUserCancellation(exception)));
         }
 
         [TestMethod]

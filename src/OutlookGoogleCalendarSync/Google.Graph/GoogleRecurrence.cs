@@ -455,8 +455,7 @@ namespace OutlookGoogleCalendarSync.Google.Graph {
                                 updatesMade++;
                             } catch (System.Exception ex) {
                                 Forms.Main.Instance.Console.UpdateWithError(Ogcs.Google.Calendar.GetEventSummary("Updated event exception failed to save.", gExcp, out String anonSummary3, true), ex, logEntry: anonSummary3);
-                                if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                                    ex.IsTransientNetworkError(logError: false))
+                                if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                                     throw;
                                 log.Debug(Newtonsoft.Json.JsonConvert.SerializeObject(gExcp));
                                 Ogcs.Exception.Analyse(ex, true);
@@ -470,10 +469,9 @@ namespace OutlookGoogleCalendarSync.Google.Graph {
                     }
                 }
             } catch (System.Exception ex) {
-                if (ex.IsTransientNetworkError(logError: false))
-                    throw;
+                if (ex.IsTransientNetworkError(logError: false)) throw;
                 ex.Analyse("Could not sync deleted occurrences.");
-                if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested)) throw;
+                if (ex.IsUserCancellation()) throw;
             }
             #endregion
 
@@ -524,8 +522,7 @@ namespace OutlookGoogleCalendarSync.Google.Graph {
                                     updatesMade++;
                                 } catch (System.Exception ex) {
                                     Forms.Main.Instance.Console.UpdateWithError(Ogcs.Google.Calendar.GetEventSummary("Updated event exception failed to save.", gExcp, out String anonSummary, true), ex, logEntry: anonSummary);
-                                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                                        ex.IsTransientNetworkError(logError: false))
+                                    if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                                         throw;
                                     log.Debug(Newtonsoft.Json.JsonConvert.SerializeObject(gExcp));
                                     Ogcs.Exception.Analyse(ex, true);
@@ -538,15 +535,13 @@ namespace OutlookGoogleCalendarSync.Google.Graph {
                             }
                         }
                     } catch (System.Exception ex) {
-                        if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                            ex.IsTransientNetworkError(logError: false))
+                        if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                             throw;
                         ex.Analyse("Unable to process modified recurring series exception.");
                     }
                 }
             } catch (System.Exception ex) {
-                if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested) ||
-                    ex.IsTransientNetworkError(logError: false))
+                if (ex.IsUserCancellation() || ex.IsTransientNetworkError(logError: false))
                     throw;
                 ex.Analyse();
             }

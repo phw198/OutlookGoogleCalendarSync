@@ -177,14 +177,21 @@ namespace OutlookGoogleCalendarSync {
         /// Whether this exception (and all inner exceptions) represents a user cancellation of the sync operation, 
         /// as opposed to a genuine application/configuration error that a user needs to look at.
         /// </summary>
-        public static Boolean IsUserCancellation(this System.Exception ex, Boolean cancellationRequested) {
+        public static Boolean IsUserCancellation(this System.Exception ex) {
+            if (ex is UserCancelledSyncException)
+                return true;
+            Boolean cancellationRequested = Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested;
+            return isUserCancellation(ex, cancellationRequested);
+        }
+
+        private static Boolean isUserCancellation(System.Exception ex, Boolean cancellationRequested) {
             if (ex is UserCancelledSyncException)
                 return true;
             if (ex is AggregateException aex)
-                return aex.InnerExceptions.Count > 0 && aex.InnerExceptions.All(inner => inner.IsUserCancellation(cancellationRequested));
+                return aex.InnerExceptions.Count > 0 && aex.InnerExceptions.All(inner => isUserCancellation(inner, cancellationRequested));
             if (ex is System.OperationCanceledException)
-                return cancellationRequested && (ex.InnerException == null || ex.InnerException.IsUserCancellation(cancellationRequested));
-            return ex.InnerException != null && ex.InnerException.IsUserCancellation(cancellationRequested);
+                return cancellationRequested && (ex.InnerException == null || isUserCancellation(ex.InnerException, cancellationRequested));
+            return ex.InnerException != null && isUserCancellation(ex.InnerException, cancellationRequested);
         }
 
         public static String FriendlyMessage(this System.Exception ex) {

@@ -138,7 +138,7 @@ namespace OutlookGoogleCalendarSync.Sync {
                                     else
                                         syncResult = manualIgnition ? manualSynchronize() : synchronize();
                                 } catch (System.Exception ex) {
-                                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested)) {
+                                    if (ex.IsUserCancellation()) {
                                         syncResult = SyncResult.UserCancelled;
                                         return;
                                     }
@@ -553,7 +553,7 @@ namespace OutlookGoogleCalendarSync.Sync {
                     ex.AnalyseTokenResponse(false);
                     return SyncResult.Fail;
                 } catch (System.Net.Http.HttpRequestException ex) {
-                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested))
+                    if (ex.IsUserCancellation())
                         throw;
                     ex.Data.Add("OGCS", "ERROR: Unable to connect to the Google calendar. Please try again. " + ((ex.InnerException != null) ? ex.InnerException.Message : ex.Message));
                     throw;
@@ -576,8 +576,7 @@ namespace OutlookGoogleCalendarSync.Sync {
                     }
                     throw;
                 } catch (System.Exception ex) {
-                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested))
-                        throw;
+                    if (ex.IsUserCancellation()) throw;
                     ex.Analyse();
                     ex.Data.Add("OGCS", "ERROR: Unable to connect to the Google calendar.");
                     throw;
@@ -859,7 +858,7 @@ namespace OutlookGoogleCalendarSync.Sync {
                     return returnVal;
 
                 } catch (System.Exception ex) {
-                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested)) {
+                    if (ex.IsUserCancellation()) {
                         log.Info("Metadata cleanup cancelled by user.");
                         return SyncResult.UserCancelled;
                     }

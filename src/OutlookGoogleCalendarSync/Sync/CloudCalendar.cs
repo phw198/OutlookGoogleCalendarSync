@@ -381,7 +381,7 @@ namespace OutlookGoogleCalendarSync.Sync {
                     return returnVal;
 
                 } catch (System.Exception ex) {
-                    if (ex.IsUserCancellation(Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested)) {
+                    if (ex.IsUserCancellation()) {
                         log.Info("Metadata cleanup cancelled by user.");
                         return SyncResult.UserCancelled;
                     }
