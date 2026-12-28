@@ -168,6 +168,9 @@ namespace OutlookGoogleCalendarSync.Forms {
 
             #region Profile
             log.Debug($"Loading {Settings.Instance.Calendars.Count} profiles.");
+            if (Settings.Instance.Calendars.Count == 0) {
+                Settings.Instance.Calendars.Add(new SettingsStore.Calendar());
+            }
             gbOutlook_ClassicClient.Text = "Office Outlook \'Classic\' Client";
             gbOutlook_ClassicClient.Enabled = !Outlook.Factory.NoClient();
             if (!gbOutlook_ClassicClient.Enabled) {
