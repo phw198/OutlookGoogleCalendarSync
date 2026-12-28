@@ -13,6 +13,7 @@ namespace OutlookGoogleCalendarSync.SettingsStore {
     [DataContract(Namespace = "http://schemas.datacontract.org/2004/07/OutlookGoogleCalendarSync")]
     public class Proxy {
         private static readonly ILog log = LogManager.GetLogger(typeof(Proxy));
+        private const Int32 connectionTestTimeoutMilliseconds = 5000;
 
         public Proxy() {
             setDefaults();
@@ -71,10 +72,7 @@ namespace OutlookGoogleCalendarSync.SettingsStore {
             if (Type == "None") {
                 log.Info("Removing proxy usage.");
                 WebRequest.DefaultWebProxy = null;
-                return;
-            }
-
-            if (Type == "Custom") {
+            } else if (Type == "Custom") {
                 log.Info("Setting custom proxy.");
                 WebProxy wp = new WebProxy { Address = new System.Uri(string.Format("http://{0}:{1}", ServerName, Port)) };
                 log.Debug("Using " + wp.Address);
@@ -103,37 +101,115 @@ namespace OutlookGoogleCalendarSync.SettingsStore {
             }
 
             try {
-                log.Debug("Testing the system proxy.");
-                String testUrl = "http://www.google.com";
-                WebRequest wr = WebRequest.CreateDefault(new System.Uri(testUrl));
-                System.Uri proxyUri = wr.Proxy.GetProxy(new System.Uri(testUrl));
-                log.Debug("Confirmation of configured proxy: " + proxyUri.OriginalString);
-                if (testUrl != proxyUri.OriginalString) {
-                    try {
-                        new Extensions.OgcsWebClient().OpenRead(testUrl);
-                    } catch (WebException ex) {
-                        if (ex.Response != null) {
-                            System.IO.Stream stream = null;
-                            System.IO.StreamReader sr = null;
-                            try {
-                                HttpWebResponse hwr = ex.Response as HttpWebResponse;
-                                log.Debug("Proxy error status code: " + hwr.StatusCode + " = " + hwr.StatusDescription);
-                                stream = hwr.GetResponseStream();
-                                sr = new System.IO.StreamReader(stream);
-                                log.Fail(sr.ReadToEnd());
-                            } catch (System.Exception ex2) {
-                                ex2.Analyse("Could not analyse WebException response.");
-                            } finally {
-                                if (sr != null) sr.Close();
-                                if (stream != null) stream.Close();
-                            }
-                        } else
-                            ex.Analyse("Testing proxy connection failed.");
+                Uri testUri = new Uri("http://www.google.com");
+                startConnectionTest(testUri, WebRequest.DefaultWebProxy, "Startup proxy connectivity test", BrowserUserAgent);
+            } catch (System.Exception ex) {
+                log.Info("Unable to start the startup proxy connectivity test.");
+                ex.LogAsFail().Analyse();
+            }
+        }
+
+        /// <summary>
+        /// Starts a time-bounded, asynchronous connectivity probe for a target using the configured proxy route.
+        /// </summary>
+        public static void TestConnection(Uri uri, String description) {
+            try {
+                String userAgent = Settings.InstanceInitialiased ? Settings.Instance.Proxy.BrowserUserAgent : DefaultBrowserAgent;
+                startConnectionTest(uri, WebRequest.DefaultWebProxy, description, userAgent);
+            } catch (System.Exception ex) {
+                log.Info($"Unable to start the {description} connectivity test.");
+                ex.LogAsFail().Analyse();
+            }
+        }
+
+        /// <summary>
+        /// Resolves the route and runs connectivity probes on a background thread.
+        /// </summary>
+        private static void startConnectionTest(Uri uri, IWebProxy proxy, String description, String userAgent) {
+            Uri probeUri = sanitizeProbeUri(uri);
+            System.Threading.Thread connectionTestThread = new(() => {
+                try {
+                    Uri resolvedUri = proxy?.GetProxy(probeUri) ?? probeUri;
+                    Boolean isDirect = proxy == null || proxy.IsBypassed(probeUri) || resolvedUri.Equals(probeUri);
+                    String routeDescription = isDirect ? "direct" : "via proxy " + formatUriForLogging(resolvedUri);
+                    log.Info($"Resolved route for {formatUriForLogging(probeUri)} ({description}): {routeDescription}.");
+
+                    testConnection(probeUri, proxy, description + " via " + (isDirect ? "direct route" : "configured proxy route"), userAgent);
+                    if (isDirect) {
+                        log.Debug($"Resolved route for {formatUriForLogging(probeUri)} is direct; the target probe also covers the resolved route.");
+                    } else {
+                        testConnection(sanitizeProbeUri(resolvedUri), null, description + " resolved proxy endpoint direct connection", userAgent);
                     }
+                } catch (System.Exception ex) {
+                    log.Info($"Unable to resolve the route or complete the {description} connectivity test for {formatUriForLogging(probeUri)}.");
+                    ex.LogAsFail().Analyse();
+                }
+            }) {
+                IsBackground = true
+            };
+            connectionTestThread.Start();
+        }
+
+        /// <summary>
+        /// Tests a URL using the specified proxy and logs the HTTP response or connection failure.
+        /// </summary>
+        private static void testConnection(Uri uri, IWebProxy proxy, String description, String userAgent) {
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            try {
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(uri);
+                request.Proxy = proxy;
+                request.UserAgent = userAgent;
+                request.Timeout = connectionTestTimeoutMilliseconds;
+                request.ReadWriteTimeout = connectionTestTimeoutMilliseconds;
+
+                using (HttpWebResponse response = (HttpWebResponse)request.GetResponse()) {
+                    log.Info($"{description} {formatUriForLogging(uri)} responded with HTTP {(Int32)response.StatusCode} {response.StatusDescription} in {stopwatch.ElapsedMilliseconds}ms.");
+                }
+            } catch (WebException ex) {
+                if (ex.Response is HttpWebResponse response) {
+                    using (response) {
+                        log.Info($"{description} {formatUriForLogging(uri)} responded with HTTP {(Int32)response.StatusCode} {response.StatusDescription} in {stopwatch.ElapsedMilliseconds}ms.");
+                    }
+                } else {
+                    log.Info($"{description} {formatUriForLogging(uri)} returned no HTTP response after {stopwatch.ElapsedMilliseconds}ms. WebException status: {ex.Status}.{getSocketErrorCode(ex)}");
+                    ex.LogAsFail().Analyse();
                 }
             } catch (System.Exception ex) {
-                ex.Analyse("Failed to confirm proxy settings.");
+                log.Info($"{description} {formatUriForLogging(uri)} probe failed after {stopwatch.ElapsedMilliseconds}ms.{getSocketErrorCode(ex)}");
+                ex.LogAsFail().Analyse();
             }
+        }
+
+        /// <summary>
+        /// Returns socket error details from an exception chain, if present.
+        /// </summary>
+        private static String getSocketErrorCode(System.Exception ex) {
+            while (ex != null) {
+                if (ex is System.Net.Sockets.SocketException socketException) {
+                    return $" Socket error: {socketException.SocketErrorCode} ({(Int32)socketException.SocketErrorCode}).";
+                }
+                ex = ex.InnerException;
+            }
+            return String.Empty;
+        }
+
+        /// <summary>
+        /// Removes credentials and query or fragment values before a diagnostic request is sent.
+        /// </summary>
+        internal static Uri sanitizeProbeUri(Uri uri) {
+            return new UriBuilder(uri) {
+                UserName = String.Empty,
+                Password = String.Empty,
+                Query = String.Empty,
+                Fragment = String.Empty
+            }.Uri;
+        }
+
+        /// <summary>
+        /// Formats a URI for logs without exposing credentials or query-string values.
+        /// </summary>
+        private static String formatUriForLogging(Uri uri) {
+            return uri.Scheme + "://" + uri.Host + (uri.IsDefaultPort ? String.Empty : ":" + uri.Port) + uri.AbsolutePath;
         }
     }
 }

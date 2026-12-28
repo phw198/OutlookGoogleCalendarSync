@@ -247,8 +247,9 @@ namespace OutlookGoogleCalendarSync.Google {
         private void getGaccountEmail(String accessToken) {
             String jsonString = "";
             log.Debug("Retrieving email address associated with Google account.");
+            String baseUri = "https://www.googleapis.com/oauth2/v2/userinfo";
             try {
-                jsonString = new Extensions.OgcsWebClient().DownloadString("https://www.googleapis.com/oauth2/v2/userinfo?fields=email&access_token=" + accessToken);
+                jsonString = new Extensions.OgcsWebClient().DownloadString(baseUri + "?fields=email&access_token=" + accessToken);
                 JObject jo = Newtonsoft.Json.Linq.JObject.Parse(jsonString);
                 JToken jtEmail = jo["email"];
                 String email = jtEmail.ToString();
@@ -262,6 +263,9 @@ namespace OutlookGoogleCalendarSync.Google {
                 getEmailAttempts = 0;
             } catch (System.Net.WebException ex) {
                 getEmailAttempts++;
+                if (ex.Response == null) {
+                    Ogcs.SettingsStore.Proxy.TestConnection(new Uri(baseUri), "Google account email lookup");
+                }
                 if (ex.InnerException != null) log.Error("Inner exception: "+ ex.InnerException.Message);
                 if (ex.Response != null) {
                     log.Debug("Reading response.");

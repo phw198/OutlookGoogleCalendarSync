@@ -137,6 +137,7 @@
     <Compile Include="Outlook\CategoryFilteringTests.cs" />
     <Compile Include="Notifications\ModernToastNotificationHandlerTests.cs" />
     <Compile Include="Outlook\OutlookErrorsTests.cs" />
+    <Compile Include="SettingsStore\ProxyTests.cs" />
     <Compile Include="SettingsStore\UpgradeTests.cs" />
     <Compile Include="SettingsStore\ReminderDndTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

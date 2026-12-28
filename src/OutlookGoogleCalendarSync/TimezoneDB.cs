@@ -101,6 +101,9 @@ namespace OutlookGoogleCalendarSync {
                 try {
                     html = wc.DownloadString(nodatimeURL);
                 } catch (System.Exception ex) {
+                    if (ex is System.Net.WebException webException && webException.Response == null) {
+                        SettingsStore.Proxy.TestConnection(new Uri(nodatimeURL), "NodaTime database version request");
+                    }
                     log.Error("Failed to get latest NodaTime db version.");
                     Ogcs.Exception.Analyse(ex);
                     return;
