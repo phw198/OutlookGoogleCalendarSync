@@ -140,23 +140,24 @@ namespace OutlookGoogleCalendarSync {
         /// connectivity problem - eg no internet, DNS failure, connection reset, timeout - as opposed
         /// to a genuine application/configuration error that a user needs to look at.
         /// </summary>
-        public static Boolean IsTransientNetworkError(this System.Exception ex) {
+        public static Boolean IsTransientNetworkError(this System.Exception ex, Boolean logError = true) {
             if (ex.IsTaskCancellation() && (Sync.Engine.Instance.CancellationPending || Sync.Engine.CancelToken.IsCancellationRequested))
                 return false; //User cancelled, not a network problem.
 
             if (ex is AggregateException aex && aex.InnerException != null)
-                return IsTransientNetworkError(aex.InnerException);
+                return IsTransientNetworkError(aex.InnerException, logError);
 
             if (ex is System.Net.Sockets.SocketException ||
                 ex is System.Net.WebException ||
                 ex is System.Net.Http.HttpRequestException ||
                 ex is System.Threading.Tasks.TaskCanceledException
             ) {
-                ex.LogAsFail().Analyse("Network connectivity problem encountered.");
+                if (logError)
+                    ex.LogAsFail().Analyse("Network connectivity problem encountered.");
                 return true;
             }
             if (ex.InnerException != null)
-                return IsTransientNetworkError(ex.InnerException);
+                return IsTransientNetworkError(ex.InnerException, logError);
             return false;
         }
 

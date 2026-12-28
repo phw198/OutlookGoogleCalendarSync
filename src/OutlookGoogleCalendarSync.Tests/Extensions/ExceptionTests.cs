@@ -137,11 +137,27 @@ namespace OutlookGoogleCalendarSync.Tests.Extensions {
             System.Threading.CancellationTokenSource originalCancelToken = Ogcs.Sync.Engine.CancelToken;
             try {
                 Ogcs.Sync.Engine.CancelToken = new System.Threading.CancellationTokenSource();
+                System.Threading.Tasks.TaskCanceledException exception = new();
 
-                Assert.IsTrue(Ogcs.Exception.IsTransientNetworkError(new System.Threading.Tasks.TaskCanceledException()));
+                Assert.IsTrue(Ogcs.Exception.IsTransientNetworkError(exception));
+                Assert.IsTrue(Ogcs.Exception.LoggingAsFail(exception));
             } finally {
                 Ogcs.Sync.Engine.CancelToken = originalCancelToken;
             }
+        }
+
+        [TestMethod]
+        public void IsTransientNetworkError_NestedSocketTimeoutWithoutLogging_ReturnsTrue() {
+            System.Exception exception = new System.Net.Http.HttpRequestException(
+                "request timed out",
+                new System.Net.WebException(
+                    "connection closed",
+                    new System.IO.IOException(
+                        "transport timeout",
+                        new System.Net.Sockets.SocketException(10060))));
+
+            Assert.IsTrue(Ogcs.Exception.IsTransientNetworkError(exception, logError: false));
+            Assert.IsFalse(Ogcs.Exception.LoggingAsFail(exception));
         }
 
         [TestMethod]
