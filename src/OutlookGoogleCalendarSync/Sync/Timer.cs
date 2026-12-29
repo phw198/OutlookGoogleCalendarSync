@@ -179,8 +179,14 @@ namespace OutlookGoogleCalendarSync.Sync {
 
         private void ogcsPushTimer_Tick(object sender, EventArgs e) {
             if (Forms.ErrorReporting.Instance.Visible) return;
-            if ((DateTime.Now - TimezoneDB.LastSystemResume).TotalSeconds < 60 || (TimezoneDB.LastSystemSleep != null && TimezoneDB.LastSystemSleep > TimezoneDB.LastSystemResume))
+            if ((DateTime.Now - TimezoneDB.LastSystemResume).TotalSeconds < 60 || (TimezoneDB.LastSystemSleep != null && TimezoneDB.LastSystemSleep > TimezoneDB.LastSystemResume)) {
+                log.Fine("Push sync check deferred due to recent system resume or sleep.");
                 return;
+            }
+            if (Sync.Engine.Instance.SyncingNow) {
+                log.Fine("Push sync check deferred while another sync is running.");
+                return;
+            }
 
             log.UltraFine("Push sync triggered.");
 
