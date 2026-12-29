@@ -211,9 +211,14 @@ namespace OutlookGoogleCalendarSync.Sync {
                     Sync.Engine.Calendar.Instance.Profile = profile;
 
                 if (Outlook.Calendar.Instance.IOutlook.NoGUIexists()) return;
-                log.Fine("Push sync triggered for profile: " + Settings.Profile.Name(profile));
-                System.Collections.Generic.List<Microsoft.Office.Interop.Outlook.AppointmentItem> items = Outlook.Calendar.Instance.GetCalendarEntriesInRange(profile, true);
 
+                log.Fine("Push sync triggered for profile: " + Settings.Profile.Name(profile));
+                if (this.lastRunTime == DateTime.MinValue) {
+                    log.Debug("Initialising Push sync baseline...");
+                    ResetLastRun();
+                    return;
+                }
+                System.Collections.Generic.List<Microsoft.Office.Interop.Outlook.AppointmentItem> items = Outlook.Calendar.Instance.GetCalendarEntriesInRange(profile, true);
 
                 Boolean changeFound = false;
                 if (items.Count < this.lastRunItemCount) changeFound = true;
