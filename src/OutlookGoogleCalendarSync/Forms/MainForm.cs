@@ -1816,6 +1816,13 @@ namespace OutlookGoogleCalendarSync.Forms {
 
         private void btTestOutlookFilter_Click(object sender, EventArgs e) {
             log.Debug("Testing the Outlook filter string.");
+            if (Sync.Engine.Instance.SyncingNow) {
+                log.Debug("Cannot test the Outlook filter while a sync is running.");
+                Ogcs.Extensions.MessageBox.Show("A sync is currently running. Please wait for it to complete and then try again.",
+                    "Currently syncing", MessageBoxButtons.OK, MessageBoxIcon.Hand);
+                return;
+            }
+
             try {
                 MAPIFolder calendar = Outlook.Calendar.Instance.IOutlook.GetFolderByID(this.ActiveCalendarProfile.UseOutlookCalendar.Id);
                 int filterCount = Outlook.Calendar.Instance.FilterCalendarEntries(this.ActiveCalendarProfile, false).Count();

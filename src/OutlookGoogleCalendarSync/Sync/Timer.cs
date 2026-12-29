@@ -164,6 +164,11 @@ namespace OutlookGoogleCalendarSync.Sync {
         /// Recalculate item count as of now.
         /// </summary>
         public void ResetLastRun() {
+            if (Sync.Engine.Instance.SyncingNow) {
+                log.Warn("Push sync baseline refresh skipped because another sync is running; retaining the existing last-run metadata which may now be stale.");
+                return;
+            }
+
             if (this.owningProfile is SettingsStore.Calendar profile && !profile.IsOutlookOnline &&
                 (Outlook.Calendar.IsInstanceNull || Outlook.Calendar.Connecting || Outlook.Calendar.ExchangeUnavailable))
                 return;
