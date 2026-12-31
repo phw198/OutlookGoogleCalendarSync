@@ -1,0 +1,183 @@
+name: 🐞 Bug report
+description: Report a problem you've encountered and help improve OGCS
+labels:
+  - triage needed
+  - bug
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: "## :heart: Thank you for taking the time to report an issue with OGCS!"
+  - type: markdown
+    attributes:
+      value: |
+        * I will always try to respond to bug reports as quickly as possible, but please bear in mind this is a spare-time project for me and responses may not be immediate.
+        * Keep an eye out for email notifications etc for updates or responses to your report.
+        > [!NOTE]
+        > Only the **latest OGCS release is supported** (alpha if available): current ![latest release](https://img.shields.io/github/release/phw198/OutlookGoogleCalendarSync/all.svg)
+
+        > [!TIP]
+        > `Ctrl`+`click` links below to open them in a new tab.
+
+
+
+  - type: markdown
+    attributes:
+      value: |
+        ----
+        ### :hammer_and_wrench: OGCS Environment & Configuration
+
+  - type: dropdown
+    id: ogcs-version
+    attributes:
+      label: OGCS version
+      options:
+        - Please choose
+        - v3.0.6
+        - v2.12.2
+        - Other (specify below)
+    validations:
+      required: true
+
+  - type: input
+    id: ogcs-version-other
+    attributes:
+      label: Other OGCS version
+      description: Specify the OGCS version if "Other" was selected above. Note earlier versions may not be supported.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: history
+    attributes:
+      label: Have you used earlier version of OGCS and when did you first notice the issue?
+      description: Tick all that apply:-
+      options:
+        - label: I've used previous versions of OGCS
+        - label: The issue is new, starting in this version
+        - label: The issue is reproducible, details below
+        - label: The issue is intermittent, I'm not sure what causes it
+    validations:
+      required: true
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      description: How have you deployed OGCS?
+      options:
+        - Please choose
+        - Installed (setup.exe)
+        - Portable (extracted zip)
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: outlook-client
+    attributes:
+      label: Outlook connectivity
+      description: How are you connecting to your Outlook account?
+      options:
+        - Please choose
+        - Classic Outlook client
+        - Outlook Online (requires OGCS v3)
+    validations:
+      required: true
+  - type: input
+    id: outlook-version
+    attributes:
+      label: Outlook version
+      description: When using the classic Outlook client, [lookup the version number](https://support.microsoft.com/en-us/outlook/getstarted/what-version-of-outlook-do-i-have), right-click, copy and paste below.
+      placeholder: "e.g. Microsoft® Outlook® LTSC MSO (Version 2408 Build 16.0.17932.21222) 64-bit"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: sync-direction
+    attributes:
+      label: Sync direction
+      description: How have your configured OGCS to sync?
+      options:
+        - Please choose
+        - Google to Outlook
+        - Outlook to Google
+        - Bidirectional
+        - Not applicable
+    validations:
+      required: true
+
+
+
+  - type: markdown
+    attributes:
+      value: |
+        ----
+        ### :bug: Bug Details
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: What happened?
+      placeholder: Describe what you observed, including any exact error message.
+    validations:
+      required: true
+      min_length: 100
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: What did you expect to happen?
+      placeholder: Describe the expected result...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        List the steps and any relevant sync settings. If you cannot reproduce it, say so and explain what led to the report.
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+
+
+  - type: markdown
+    attributes:
+      value: |
+        ----
+        ### :information_source: Supporting Information
+
+  - type: upload
+    id: log-file
+    attributes:
+      label: OGCS Log File
+      description: |
+        :spiral_notepad: **Logs often prove essential for diagnosing problems.** [Locate](https://github.com/phw198/OutlookGoogleCalendarSync/wiki/Reporting-problems#locating-your-ogcalsynclog-file) and attach your `OGcalsync.log` file above.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: log-file-alt
+    attributes:
+      label: Alternative log file sharing service
+      description: |
+        \* If keeping your files private, send the developer an email with the details - find my email address on my [profile page](https://github.com/phw198)
+      options:
+        - label: Created a [Gist](https://gist.github.com/) *
+        - label: Uploaded file(s) [via Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfj5RICB-L6jNyZ0EpvkRthN8n8VIlSMQqftS7lnIGmztBxnA/viewform) to the developer's private Google Drive
+        - label: Personal file sharing service (e.g. Dropbox) *
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add anything else that may help, such as screenshots.
+    validations:
+      required: false

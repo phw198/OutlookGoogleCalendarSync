@@ -14,6 +14,14 @@ When assisting with code modifications, debugging, or documentation:
 - **Use CRLF Line Endings**: Save all repository source code and text files with CRLF line endings.
 - **Maintain UI Responsiveness**: Since OGCS is a WinForms tray application, always avoid blocking the UI thread. Use background tasks or async patterns carefully.
 
+## Community Issue Authoring
+- Use the matching GitHub issue form in `.github/ISSUE_TEMPLATE/` for bugs, feature requests, and questions. When an API or tool bypasses the form, mirror its fields as headings in the issue body.
+- File an issue on another person's behalf only with their explicit authorization. Disclose that an AI agent filed it on their behalf; do not imply they submitted it themselves or invent/expose their identity.
+- Ask the reporter for missing required information before filing. If they cannot provide a fact, mark it explicitly as `Unknown` or `Not sure` rather than guessing.
+- Bug reports must include OGCS version and edition, Windows and Outlook versions, sync direction, observed and expected behavior, and reproduction steps or an explicit note that the issue could not be reproduced. Attach the OGcalsync.log when available and authorized, after removing or redacting personal information.
+- Feature requests must explain the user's problem or need and the requested outcome. Questions must include the OGCS version (or `Not installed`/`Unknown`) and what the user is trying to do.
+- Do not fabricate technical details, claim a reproduction or verification that did not happen, or include private calendar data. Distinguish optional context and attachments from facts confirmed by the reporter.
+
 ## Agent Architecture
 - **Agnostic Instructions**: All rich, platform-independent agent instructions and workflows must reside in `.ai/agents/` (e.g., `.ai/agents/ogcs-release-preparer.md`), global guidance in `.github/instructions/`, and skills in `.ai/skills/` (e.g., `.ai/skills/update-ai-files/SKILL.md`).
 - **Platform Redirections (Shims)**: Platform-specific agent and skill definitions must be minimalist "pointers" or redirections in standard locations.
