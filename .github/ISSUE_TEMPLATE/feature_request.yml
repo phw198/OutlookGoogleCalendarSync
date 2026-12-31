@@ -1,0 +1,44 @@
+name: 💡 Feature request
+description: Suggest an idea for OGCS
+labels:
+  - triage needed
+type: feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the need behind the request and the outcome that would help.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or need would this address?
+      description: Explain what you are trying to do and what is difficult or missing today.
+      placeholder: Eg. At the moment I am unable to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: What would you like OGCS to do?
+      description: Describe the outcome or behavior you would find useful.
+      placeholder: Eg. It would be great if...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Mention any current workaround or alternatives available, if applicable.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add examples or screenshots, if useful.
+    validations:
+      required: false

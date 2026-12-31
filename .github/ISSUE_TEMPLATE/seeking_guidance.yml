@@ -1,0 +1,35 @@
+name: 🙋‍♂️ Seeking guidance
+description: Ask a question about using OGCS
+labels:
+  - triage needed
+type: question
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please share enough context for the community to understand what you are trying to do.
+
+  - type: input
+    id: ogcs-version
+    attributes:
+      label: OGCS version
+      description: Include the full version number, or say "Not installed" or "Unknown".
+      placeholder: "e.g. v3.0.6.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do, and what would you like help with?
+      description: Include relevant settings or error messages, if applicable.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Include relevant Outlook/Windows details or what you have already tried, if applicable.
+    validations:
+      required: false

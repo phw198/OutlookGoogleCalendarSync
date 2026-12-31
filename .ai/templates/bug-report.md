@@ -6,24 +6,23 @@ Use this template to structure bug reports for Outlook Google Calendar Sync.
 [Provide a clear and concise description of what the bug is.]
 
 ## Environment Details
-- **OGCS Version**: [e.g., v2.9.1.0]
-- **Outlook Version**: [e.g., Outlook 365 64-bit / Outlook 2016]
-- **Windows Version**: [e.g., Windows 11 23H2]
-- **Google Calendar Sync Direction**: [e.g., Outlook -> Google / Bidirectional]
+- **OGCS Version**: [e.g., v2.9.1.0; use "Unknown" if unavailable]
+- **Edition**: [Installed / Portable / Not sure]
+- **Windows Version**: [e.g., Windows 11 23H2; use "Unknown" if unavailable]
+- **Outlook Version**: [e.g., Outlook 365 64-bit / Outlook 2016; use "Unknown" if unavailable]
+- **Sync Direction**: [Google Calendar to Outlook / Outlook to Google Calendar / Bidirectional / Not sure]
+
+## What Happened?
+[Describe what was observed, including exact error messages.]
+
+## What Did You Expect to Happen?
+[Describe the expected result.]
 
 ## Steps to Reproduce
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+1. [Step one]
+2. [Step two]
 
-## Expected Behavior
-[A clear and concise description of what you expected to happen.]
+If the problem could not be reproduced, explain what led to the report.
 
-## Actual Behavior
-[What actually happens. Include error messages, popups, or log snippets if possible.]
-
-## Relevant Logs
-```
-[Paste relevant log excerpts here. Remember to obfuscate any private/sensitive email addresses, URLs, or personal calendar data.]
-```
+## OGcalsync.log
+[Attach the log if available. Remove or redact email addresses, calendar details, and other personal information first.]

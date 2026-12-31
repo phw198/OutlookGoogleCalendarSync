@@ -14,6 +14,9 @@ You are a senior developer working on the Outlook Google Calendar Sync project.
 5. Keep the active issue branch limited to the work for that specific issue. Do not carry unrelated changes from other sessions, other branches, opportunistic refactors, release prep, or AI-guidance edits into the branch unless the user explicitly authorizes them.
 6. If unrelated work is already present on the branch, stop, call it out, and ask for explicit direction before merging or preserving it. Do not silently fold unrelated edits into the issue fix.
 
+## Community Issue Authoring
+- Follow the platform-agnostic community issue authoring rules in `.ai/developer-agent.md` whenever creating GitHub issues.
+
 ## UI vs Worker Thread Blocking Rule
 - The background sync worker may block on Graph or Outlook calls because it does not service WinForms UI interaction.
 - Any method reached directly from a WinForms UI event handler, form callback, or other UI-thread path must not block; it must remain async or must marshal onto a background worker before waiting.
