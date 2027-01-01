@@ -1277,6 +1277,45 @@ namespace OutlookGoogleCalendarSync.Outlook {
         }
 
         #region STATIC functions
+        /// <summary>
+        /// If classic Outlook has been left in "Work Offline" mode, its cache goes stale and new meetings never get synced.
+        /// Toggle it back online and kick off a Send/Receive. Returns true if it was brought online.
+        /// </summary>
+        public static Boolean BringOnlineIfWorkingOffline() {
+            Microsoft.Office.Interop.Outlook.Application oApp = null;
+            NameSpace oNS = null;
+            Explorer explorer = null;
+            try {
+                if (System.Diagnostics.Process.GetProcessesByName("OUTLOOK").Count() == 0) return false;
+                AttachToOutlook(ref oApp, openOutlookOnFail: false);
+                if (oApp == null) return false;
+                oNS = oApp.GetNamespace("mapi");
+                OlExchangeConnectionMode mode = oNS.ExchangeConnectionMode;
+                //Only the user-chosen offline modes; "Disconnected" means no network, and toggling then would make it Work Offline.
+                if (mode != OlExchangeConnectionMode.olCachedOffline && mode != OlExchangeConnectionMode.olOffline) return false;
+
+                log.Warn("Outlook is in Work Offline mode (" + mode + "). Attempting to bring it back online.");
+                explorer = oApp.ActiveExplorer();
+                if (explorer == null) {
+                    log.Warn("No Outlook window open, so cannot toggle Work Offline.");
+                    return false;
+                }
+                ((dynamic)explorer).CommandBars.ExecuteMso("ToggleOnline"); //Late-bound: avoids referencing the Office core interop assembly
+                mode = oNS.ExchangeConnectionMode;
+                log.Info("Outlook connection mode is now: " + mode);
+                if (mode == OlExchangeConnectionMode.olCachedOffline || mode == OlExchangeConnectionMode.olOffline) return false;
+                oNS.SendAndReceive(false);
+                return true;
+            } catch (System.Exception ex) {
+                ex.Analyse("Failed trying to bring Outlook back online.");
+                return false;
+            } finally {
+                explorer = (Explorer)ReleaseObject(explorer);
+                oNS = (NameSpace)ReleaseObject(oNS);
+                if (oApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(oApp);
+            }
+        }
+
         public static void AttachToOutlook(ref Microsoft.Office.Interop.Outlook.Application oApp, Boolean openOutlookOnFail = true, Boolean withSystemCall = false) {
             if (System.Diagnostics.Process.GetProcessesByName("OUTLOOK").Count() > 0) {
                 log.Info("Attaching to the already running Outlook process.");
